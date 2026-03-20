@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results — AI Career Navigator</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="/" class="nav-link">
+                <span class="nav-icon">🧭</span>
+                <span class="nav-title">AI Career Navigator</span>
+            </a>
+        </div>
+        <a href="/" class="btn-back">← Analyze Another Resume</a>
+    </nav>
+
+    <main class="results-container" th:if="${result}">
+        <!-- Header -->
+        <div class="results-header">
+            <h1 class="results-title">Your Career Analysis</h1>
+            <p class="results-role">Target Role: <span class="gradient-text" th:text="${result.selectedRole}"></span></p>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-card glass-card">
+                <div class="stat-number" th:text="${result.currentSkills.size()}">0</div>
+                <div class="stat-label">Skills Detected</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-number" th:text="${result.matchedSkills.size()}">0</div>
+                <div class="stat-label">Skills Matched</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-number stat-warning" th:text="${result.missingSkills.size()}">0</div>
+                <div class="stat-label">Skills to Learn</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-number stat-accent" th:text="${result.roadmap.size()}">0</div>
+                <div class="stat-label">Weeks Roadmap</div>
+            </div>
+        </div>
+
+        <!-- Readiness + Skills Grid -->
+        <div class="analysis-grid">
+            <!-- Job Readiness -->
+            <div class="readiness-card glass-card">
+                <h2 class="card-title">🎯 Job Readiness</h2>
+                <div class="progress-ring-container">
+                    <svg class="progress-ring" width="200" height="200">
+                        <circle class="progress-ring-bg" cx="100" cy="100" r="85" />
+                        <circle class="progress-ring-fill" cx="100" cy="100" r="85"
+                                th:attr="data-percent=${result.readinessPercent}" />
+                    </svg>
+                    <div class="progress-text">
+                        <span class="progress-number" th:text="${result.readinessPercent}">0</span>
+                        <span class="progress-symbol">%</span>
+                    </div>
+                </div>
+                <p class="readiness-message" th:text="${result.readinessPercent >= 80 ? 'Excellent! You are almost job-ready!' : (result.readinessPercent >= 50 ? 'Good progress! Follow the roadmap to level up.' : 'Keep going! The roadmap below will guide you.')}"></p>
+            </div>
+
+            <!-- Skills Panel -->
+            <div class="skills-card glass-card">
+                <h2 class="card-title">🔍 Skills Analysis</h2>
+
+                <div class="skills-section">
+                    <h3 class="skills-subtitle matched-title">✅ Matched Skills</h3>
+                    <div class="skills-chips">
+                        <span class="chip chip-matched" th:each="skill : ${result.matchedSkills}" th:text="${skill}"></span>
+                        <span class="chip-empty" th:if="${result.matchedSkills.isEmpty()}">No matching skills detected</span>
+                    </div>
+                </div>
+
+                <div class="skills-section">
+                    <h3 class="skills-subtitle missing-title">⚠️ Skills to Learn</h3>
+                    <div class="skills-chips">
+                        <span class="chip chip-missing" th:each="skill : ${result.missingSkills}" th:text="${skill}"></span>
+                        <span class="chip-empty" th:if="${result.missingSkills.isEmpty()}">No gaps — you have all required skills! 🎉</span>
+                    </div>
+                </div>
+
+                <div class="skills-section" th:if="${!result.currentSkills.isEmpty()}">
+                    <h3 class="skills-subtitle current-title">📋 All Detected Skills</h3>
+                    <div class="skills-chips">
+                        <span class="chip chip-current" th:each="skill : ${result.currentSkills}" th:text="${skill}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roadmap Section -->
+        <div class="roadmap-section" th:if="${!result.roadmap.isEmpty()}">
+            <h2 class="section-title">🗺️ Your Week-by-Week Learning Roadmap</h2>
+            <p class="section-subtitle">Follow this personalized plan to become job-ready. Each week includes what to learn, free resources, and a mini project.</p>
+
+            <div class="roadmap-timeline">
+                <div class="roadmap-week glass-card" th:each="week : ${result.roadmap}">
+                    <div class="week-header" th:attr="onclick='toggleWeek(this)'">
+                        <div class="week-badge" th:text="'Week ' + ${week.weekNumber}"></div>
+                        <div class="week-topic" th:text="${week.topic}"></div>
+                        <div class="week-toggle">▼</div>
+                    </div>
+                    <div class="week-content">
+                        <p class="week-description" th:text="${week.description}"></p>
+
+                        <div class="week-resources">
+                            <h4>📚 Free Resources:</h4>
+                            <ul>
+                                <li th:each="res : ${week.resources}" th:text="${res}"></li>
+                            </ul>
+                        </div>
+
+                        <div class="week-project">
+                            <h4>🛠️ Mini Project:</h4>
+                            <p th:text="${week.miniProject}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No gaps message -->
+        <div class="no-gaps glass-card" th:if="${result.roadmap.isEmpty()}">
+            <div class="no-gaps-icon">🎉</div>
+            <h2>Congratulations!</h2>
+            <p>You already have all the required skills for the <strong th:text="${result.selectedRole}"></strong> role. Keep sharpening your skills and start applying!</p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Built with ❤️ — AI Career Navigator</p>
+    </footer>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
